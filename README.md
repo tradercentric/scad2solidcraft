@@ -28,6 +28,9 @@ scad2solidcraft gear.scad -L path/to/libraries find BOSL2 and other libraries th
 scad2solidcraft plate.scad -D L=120            set an OpenSCAD variable
 ```
 
+`examples/spurgear.scad` needs [BOSL2](https://github.com/BelfrySCAD/BOSL2): pass the folder that holds
+`BOSL2` with `-L`.
+
 The programs are looked for on `PATH` and in their usual folders. Set `OPENSCAD` or
 `SOLIDCRAFT_CLI` to a program file to choose another one.
 
