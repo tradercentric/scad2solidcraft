@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scad2solidcraft"
+description = "Convert OpenSCAD designs to SolidCraft designs with editable features"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dynamic = ["version"]
+
+[project.scripts]
+scad2solidcraft = "scad2solidcraft.cli:main"
+
+[tool.setuptools]
+packages = ["scad2solidcraft"]
+
+[tool.setuptools.dynamic]
+version = { attr = "scad2solidcraft.__version__" }
