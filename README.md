@@ -13,7 +13,8 @@ Wrote mounting_plate.sc
   check:    volume and size match OpenSCAD
 ```
 
-Early version, tested on Windows with OpenSCAD 2026.12.06 and SolidCraft 0.70.0.
+Early version. Tested with SolidCraft 0.70.0 and OpenSCAD 2021.01 (Windows, Linux) and
+2026 development snapshots (Windows, macOS).
 
 ## Get it
 
