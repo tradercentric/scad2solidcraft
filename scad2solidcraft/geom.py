@@ -143,17 +143,20 @@ class Mesh:
     faces: list[tuple[int, ...]]
 
     @classmethod
-    def from_obj(cls, text: str) -> "Mesh":
-        vertices, faces = [], []
-        for line in text.splitlines():
-            parts = line.split()
-            if not parts:
-                continue
-            if parts[0] == "v":
-                vertices.append(tuple(float(x) for x in parts[1:4]))
-            elif parts[0] == "f":
-                faces.append(tuple(int(p.split("/")[0]) - 1 for p in parts[1:]))
-        return cls(vertices, faces)
+    def from_off(cls, text: str) -> "Mesh":
+        rows = [line.split() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+        # The counts follow OFF on the same line or on the next, depending on the version.
+        rows = ([rows[0][1:]] if len(rows[0]) > 1 else []) + rows[1:]
+        count, faces = int(rows[0][0]), int(rows[0][1])
+        return cls(
+            [tuple(float(x) for x in row[:3]) for row in rows[1:count + 1]],
+            [tuple(int(i) for i in row[1:int(row[0]) + 1]) for row in rows[count + 1:count + faces + 1]],
+        )
+
+    def to_obj(self) -> str:
+        lines = ["v {!r} {!r} {!r}".format(*v) for v in self.vertices]
+        lines += ["f " + " ".join(str(i + 1) for i in face) for face in self.faces]
+        return "\n".join(lines) + "\n"
 
     @property
     def volume(self) -> float:

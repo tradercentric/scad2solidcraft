@@ -8,6 +8,7 @@ import queue
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -35,6 +36,17 @@ def _find(what: str, variable: str, names: list[str], places: list[str]) -> str:
         if path.is_file():
             return str(path)
     raise ToolError(f"{what} was not found. Install it, or set {variable} to its program file.")
+
+
+def child_env() -> dict[str, str]:
+    """The environment for other programs, without the library path a one-file build adds on Linux."""
+    env = dict(os.environ)
+    original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if original is not None:
+        env["LD_LIBRARY_PATH"] = original
+    elif getattr(sys, "frozen", False):
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
 
 
 def find_openscad() -> str:
@@ -67,7 +79,7 @@ class OpenScad:
     def __init__(self, libraries: list[Path] | None = None, timeout: float = 300):
         self.program = find_openscad()
         self.timeout = timeout
-        self.env = dict(os.environ)
+        self.env = child_env()
         if libraries:
             paths = [str(Path(p).resolve()) for p in libraries]
             if self.env.get("OPENSCADPATH"):
@@ -100,10 +112,14 @@ class OpenScad:
         raise ToolError("OpenSCAD failed: " + " ".join(lines))
 
     def mesh(self, scad: str, target: Path) -> Mesh | None:
-        """Render OpenSCAD source to an OBJ file and read it; None when it is empty."""
-        source = target.with_suffix(".scad")
+        """Render OpenSCAD source to an OBJ file and return the mesh; None when it is empty."""
+        source, rendered = target.with_suffix(".scad"), target.with_suffix(".off")
         source.write_text(scad, encoding="utf-8")
-        return Mesh.from_obj(target.read_text(encoding="utf-8")) if self.export(source, target) else None
+        if not self.export(source, rendered):  # OpenSCAD 2021.01 cannot write OBJ itself
+            return None
+        mesh = Mesh.from_off(rendered.read_text(encoding="utf-8"))
+        target.write_text(mesh.to_obj(), encoding="utf-8")
+        return mesh
 
 
 class SolidCraft:
@@ -120,6 +136,7 @@ class SolidCraft:
         self.log = tempfile.TemporaryFile()
         self.process = subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, encoding="utf-8",
+            env=child_env(),
         )
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()

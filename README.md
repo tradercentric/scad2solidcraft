@@ -15,11 +15,19 @@ Wrote mounting_plate.sc
 
 Early version, tested on Windows with OpenSCAD 2026.12.06 and SolidCraft 0.70.0.
 
-## Use
+## Get it
 
-You need Python 3.10 or newer, OpenSCAD and SolidCraft. There is nothing else to install:
-run `python -m scad2solidcraft` in this folder, or `pip install .` for a
-`scad2solidcraft` command.
+You need OpenSCAD and SolidCraft installed. Then either:
+
+- **Download one file** for Windows, Linux or macOS from
+  [Releases](https://github.com/tradercentric/scad2solidcraft/releases). Python is not needed.
+  It is a command-line program: run it in a terminal, not by double-clicking.
+  On Linux and macOS, first make it executable with `chmod +x`. The files are not signed, so
+  Windows and macOS may warn about an unknown developer.
+- **Or use Python 3.10 or newer.** Clone this repository and run `python -m scad2solidcraft`
+  in its folder, or `pip install .` for a `scad2solidcraft` command.
+
+## Use
 
 ```
 scad2solidcraft model.scad                     writes model.sc
@@ -55,6 +63,13 @@ OpenSCAD's result (the file is written so you can look at it).
 
 A round shape with `$fn` of 16 or more, or none, becomes a true curve. Lower values keep
 their flat sides, so `$fn = 6` is still a hexagon. `--smooth-from` moves the limit.
+
+## Another way
+
+The [OpenSCAD Subset Importer](https://github.com/Hainlein4711/solidcraft-openscad-import)
+plugin opens simple `.scad` files inside SolidCraft and does not need OpenSCAD. Use this
+tool for libraries such as BOSL2, `rotate_extrude`, `hull`, `text` and the rest of the
+language, or when you want the result checked against OpenSCAD.
 
 ## Limits
 

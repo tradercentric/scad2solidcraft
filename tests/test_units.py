@@ -45,8 +45,10 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual(mirrored.world((1, 1), 3), (3, 2, 6))
 
     def test_mesh(self):
-        obj = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 2 3 4\nf 1 4 3\n"
-        mesh = geom.Mesh.from_obj(obj)
+        rest = "4 4 0\n0 0 0\n1 0 0\n0 1 0\n0 0 1\n3 0 2 1 9 9 9\n3 0 1 3\n3 1 2 3\n3 0 3 2\n"
+        mesh = geom.Mesh.from_off("OFF\n" + rest)
+        self.assertEqual(mesh, geom.Mesh.from_off("OFF " + rest))
+        self.assertIn("v 0.0 0.0 1.0\nf 1 3 2\n", mesh.to_obj())
         self.assertAlmostEqual(mesh.volume, 1 / 6)
         self.assertEqual(mesh.bounds, ((0, 0, 0), (1, 1, 1)))
         self.assertEqual(sorted(mesh.bottom_loops()[0]), [(0, 0), (0, 1), (1, 0)])
